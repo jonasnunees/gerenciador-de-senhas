@@ -1,192 +1,476 @@
+/* ==========================================================================
+   GERADOR DE SENHAS SEGURAS — style.css
+   ==========================================================================
+   Organização das seções:
+   1. Reset e base global
+   2. Layout principal (container e hero)
+   3. Card do gerador
+   4. Exibição da senha gerada
+   5. Botões
+   6. Indicador de força da senha
+   7. Painel de configurações
+   8. Seção de FAQ (perguntas frequentes)
+   9. Modal (janela de confirmação de cópia)
+   10. Animações
+   11. Responsividade — telas até 700px (tablets e celulares)
+   12. Responsividade — telas até 420px (celulares pequenos)
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. RESET E BASE GLOBAL
+   ==========================================================================
+   Um "reset" serve para zerar os estilos padrão que cada navegador aplica
+   automaticamente. Isso garante que a página tenha a mesma aparência em
+   todos os navegadores (Chrome, Firefox, Safari, etc.).
+   ========================================================================== */
+
+/* O seletor * (asterisco) seleciona TODOS os elementos da página. */
 * {
+  /* box-sizing: border-box faz com que padding e borda sejam incluídos
+     no cálculo do tamanho do elemento. Sem isso, adicionar padding
+     aumentaria o tamanho do elemento de forma inesperada. */
   box-sizing: border-box;
+
+  /* Remove o espaçamento externo padrão de todos os elementos. */
   margin: 0;
+
+  /* Remove o espaçamento interno padrão de todos os elementos. */
   padding: 0;
+
+  /* Define a fonte padrão de toda a página. O navegador tentará
+     carregar "Inter" primeiro; se não encontrar, tentará Arial,
+     depois Helvetica e por último qualquer fonte sans-serif disponível. */
   font-family: "Inter", Arial, Helvetica, sans-serif;
 }
 
 html {
+  /* Faz a página rolar suavemente quando se clica em links âncora (#).
+     Sem isso, o salto entre seções seria abrupto. */
   scroll-behavior: smooth;
 }
 
 body {
+  /* Cor de fundo da página inteira — um cinza esverdeado bem claro. */
   background: #f4f6f5;
+
+  /* Cor padrão do texto em toda a página — quase preto. */
   color: #111;
+
+  /* Garante que o body ocupe pelo menos 100% da altura da janela.
+     "vh" significa "viewport height" (altura da janela visível). */
   min-height: 100vh;
+
+  /* Espaçamento interno em volta de todo o conteúdo.
+     clamp(mínimo, ideal, máximo) é uma função CSS que escolhe um valor
+     entre um mínimo e um máximo dependendo do tamanho da tela:
+     - Mínimo: 18px (telas pequenas)
+     - Ideal: 4vw (4% da largura da tela)
+     - Máximo: 32px (telas grandes)
+     O primeiro valor controla cima/baixo, o segundo esquerda/direita. */
   padding: clamp(18px, 4vw, 32px) clamp(12px, 4vw, 16px);
+
+  /* Impede que conteúdo ultrapasse a largura da tela horizontalmente,
+     evitando a barra de rolagem lateral indesejada. */
   overflow-x: hidden;
+
+  /* Melhora a qualidade de renderização das fontes no macOS e iOS,
+     deixando o texto mais nítido e fino. */
   -webkit-font-smoothing: antialiased;
+
+  /* Instrui o navegador a priorizar a legibilidade do texto,
+     ativando recursos tipográficos como kerning (espaçamento entre letras). */
   text-rendering: optimizeLegibility;
 }
 
+
+/* ==========================================================================
+   2. LAYOUT PRINCIPAL (CONTAINER E HERO)
+   ==========================================================================
+   O "container" é a caixa central que limita a largura do conteúdo.
+   O "hero" é a seção de destaque no topo da página com título e subtítulo.
+   ========================================================================== */
+
 .container {
+  /* Limita a largura máxima do conteúdo a 960px.
+     Em telas maiores que isso, o conteúdo não vai crescer além desse limite. */
   max-width: 960px;
+
+  /* margin: 0 auto centraliza o elemento horizontalmente.
+     O "0" zera as margens de cima e baixo; "auto" distribui
+     as margens esquerda e direita igualmente, centralizando o bloco. */
   margin: 0 auto;
 }
 
 .hero {
+  /* Centraliza o texto horizontalmente. */
   text-align: center;
+
+  /* Espaçamento abaixo da seção hero para separá-la do card principal. */
   margin-bottom: 32px;
 }
 
 .hero h1 {
+  /* Tamanho do título principal com clamp para ser responsivo:
+     - Mínimo: 2rem (~32px)
+     - Ideal: 5vw (5% da largura da tela)
+     - Máximo: 3.4rem (~54px)
+     "rem" é relativo ao tamanho base da fonte do navegador (geralmente 16px). */
   font-size: clamp(2rem, 5vw, 3.4rem);
+
+  /* Altura de linha de 1.1 significa que cada linha ocupa 110% do tamanho
+     da fonte. Valor baixo deixa o título mais compacto. */
   line-height: 1.1;
+
+  /* Espaço abaixo do título para separar do parágrafo. */
   margin-bottom: 20px;
+
+  /* Peso da fonte 700 = negrito. A escala vai de 100 (fino) a 900 (extra-bold). */
   font-weight: 700;
 }
 
 .hero p {
+  /* Tamanho do parágrafo descritivo, levemente maior que o padrão. */
   font-size: 1.15rem;
+
+  /* Altura de linha 1.6 = 160% do tamanho da fonte.
+     Valor maior que 1 melhora a leitura de parágrafos. */
   line-height: 1.6;
+
+  /* Limita a largura do parágrafo para não ficar muito largo em telas grandes,
+     o que tornaria a leitura cansativa. */
   max-width: 720px;
+
+  /* Centraliza o parágrafo dentro do hero. */
   margin: 0 auto;
 }
 
+
+/* ==========================================================================
+   3. CARD DO GERADOR
+   ==========================================================================
+   O card é o bloco branco principal que contém o gerador de senhas,
+   o indicador de força e o painel de configurações.
+   ========================================================================== */
+
 .generator-card {
+  /* Fundo branco para o card se destacar sobre o fundo cinza da página. */
   background: #fff;
+
+  /* Sombra suave embaixo do card para dar profundidade.
+     Valores: deslocamento-x deslocamento-y desfoque cor
+     rgba(0,0,0,0.08) = preto com 8% de opacidade — bem sutil. */
   box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
+
+  /* Oculta qualquer conteúdo que ultrapasse os limites do card.
+     Necessário para que as bordas arredondadas (se aplicadas) funcionem
+     corretamente nos elementos filhos. */
   overflow: hidden;
+
+  /* Espaço abaixo do card para separar da seção de FAQ. */
   margin-bottom: 44px;
 }
 
+
+/* ==========================================================================
+   4. EXIBIÇÃO DA SENHA GERADA
+   ==========================================================================
+   A caixa onde a senha aparece, junto com o botão de gerar e de copiar.
+   ========================================================================== */
+
 .password-box {
+  /* Flexbox transforma a caixa em um contêiner flexível.
+     Os filhos (senha, ícone, botão) ficam lado a lado na horizontal. */
   display: flex;
+
+  /* Alinha os itens filhos verticalmente ao centro. */
   align-items: center;
+
+  /* Espaço de 16px entre cada filho dentro do flexbox. */
   gap: 16px;
+
+  /* Espaçamento interno responsivo com clamp. */
   padding: clamp(16px, 4vw, 24px);
+
+  /* Borda cinza ao redor da caixa de senha. */
   border: 1px solid #777;
+
+  /* Margem ao redor da caixa dentro do card. */
   margin: clamp(16px, 4vw, 24px);
+
   background: #fff;
+
+  /* min-width: 0 é necessário para que filhos com flex: 1 possam
+     encolher corretamente em telas menores, evitando overflow. */
   min-width: 0;
 }
 
 #passwordOutput {
+  /* flex: 1 faz a senha ocupar todo o espaço disponível na caixa,
+     empurrando os botões para as extremidades. */
   flex: 1;
+
+  /* min-width: 0 permite que o texto quebre linha quando necessário,
+     evitando que a senha longa ultrapasse os limites do contêiner. */
   min-width: 0;
+
+  /* Tamanho responsivo da senha exibida. */
   font-size: clamp(1.1rem, 4vw, 1.8rem);
+
   font-weight: 700;
+
+  /* Permite que o texto quebre em qualquer caractere quando necessário,
+     fundamental para senhas longas que não têm espaços. */
   word-break: break-all;
+
+  /* Complementa word-break para garantir a quebra em todos os navegadores. */
   overflow-wrap: anywhere;
 }
 
+
+/* ==========================================================================
+   5. BOTÕES
+   ==========================================================================
+   Estilos compartilhados e individuais para os três tipos de botão:
+   - .icon-btn: botão de ícone (↻ gerar nova senha)
+   - .copy-btn: botão "Copiar senha" no card principal
+   - .modal-btn: botão "Entendi" dentro do modal
+   ========================================================================== */
+
+/* Estilos que os três botões compartilham entre si. */
 .icon-btn,
 .copy-btn,
 .modal-btn {
+  /* Remove a borda padrão dos botões HTML. */
   border: none;
+
+  /* Muda o cursor para mãozinha ao passar o mouse, indicando que é clicável. */
   cursor: pointer;
+
   font-weight: 700;
+
+  /* Transição suave de 0.2s para qualquer propriedade que mude
+     (como cor e transform). O "ease" é a curva de velocidade da animação. */
   transition: 0.2s ease;
 }
 
+/* Botão de ícone de regenerar senha (↻). */
 .icon-btn {
+  /* Fundo transparente para que o ícone flutue sobre o fundo branco. */
   background: transparent;
+
+  /* Tamanho maior para o símbolo de seta ser bem visível. */
   font-size: 1.7rem;
+
   color: #555;
   padding: 8px;
 }
 
+/* Efeito ao passar o mouse sobre o botão de ícone. */
 .icon-btn:hover {
+  /* Rotaciona o ícone 45 graus, dando uma sensação de movimento/girar. */
   transform: rotate(45deg);
+
+  /* Muda para a cor verde principal do projeto. */
   color: #176b38;
 }
 
+/* Botões de ação principal (vermelho). */
 .copy-btn,
 .modal-btn {
+  /* Cor de fundo vermelho. */
   background: #d9233f;
+
+  /* Texto branco para contraste. */
   color: #fff;
+
+  /* padding: vertical horizontal — 14px em cima/baixo, 22px nas laterais. */
   padding: 14px 22px;
 }
 
+/* Efeito hover nos botões vermelhos: escurece levemente o fundo. */
 .copy-btn:hover,
 .modal-btn:hover {
   background: #b91831;
 }
 
+
+/* ==========================================================================
+   6. INDICADOR DE FORÇA DA SENHA
+   ==========================================================================
+   Barra de progresso que muda de cor e largura conforme a força da senha,
+   acompanhada de um texto ("Forte", "Muito forte", etc.).
+   ========================================================================== */
+
 .strength-area {
+  /* Espaçamento: 0 em cima, 24px nas laterais, 26px em baixo. */
   padding: 0 24px 26px;
 }
 
+/* Faixa cinza que serve de trilho para a barra de força. */
 .strength-bar {
+  /* Ocupa toda a largura disponível. */
   width: 100%;
+
+  /* Altura fixa e fina para parecer uma barra de progresso. */
   height: 8px;
+
+  /* Cor cinza claro do trilho. */
   background: #dcdcdc;
+
+  /* Garante que o preenchimento colorido não ultrapasse a barra,
+     especialmente importante se houver bordas arredondadas. */
   overflow: hidden;
+
   margin-bottom: 8px;
 }
 
+/* Parte colorida que preenche a barra conforme a força. */
 .strength-fill {
+  /* Mesma altura da barra pai para preenchê-la completamente na vertical. */
   height: 100%;
+
+  /* Começa com 0% de largura; o JavaScript aumenta esse valor
+     conforme a força da senha. */
   width: 0%;
+
+  /* Cor padrão: verde. O JavaScript pode mudar para amarelo/laranja. */
   background: #176b38;
+
+  /* Transição suave de 0.3s ao mudar a largura — cria a animação
+     de preenchimento da barra. */
   transition: 0.3s ease;
 }
 
+/* Texto que exibe o nível de força ("Média", "Forte", "Muito forte"). */
 .strength-text {
+  /* Alinha o texto à direita, abaixo da barra. */
   text-align: right;
+
   font-size: 0.9rem;
   font-weight: 700;
   color: #176b38;
 }
 
+
+/* ==========================================================================
+   7. PAINEL DE CONFIGURAÇÕES
+   ==========================================================================
+   Área verde clara com as opções de personalização da senha:
+   slider de comprimento e checkboxes de tipos de caractere.
+   ========================================================================== */
+
 .settings {
+  /* Verde bem claro como fundo para diferenciar visualmente das outras áreas. */
   background: #e2f2df;
+
+  /* Espaçamento interno responsivo. */
   padding: clamp(20px, 5vw, 32px);
+
+  /* Grid cria um layout em grade para organizar as linhas de configuração. */
   display: grid;
+
+  /* Espaço de 28px entre cada linha de configuração. */
   gap: 28px;
 }
 
+/* Cada linha de configuração (ex: "Comprimento" + slider). */
 .setting-row {
   display: grid;
+
+  /* Duas colunas: a primeira fixa em 180px (para o label),
+     a segunda ocupa o espaço restante (1fr = 1 fração do espaço livre). */
   grid-template-columns: 180px 1fr;
+
+  /* Alinha o label e o controle verticalmente ao centro. */
   align-items: center;
+
   gap: 24px;
 }
 
+/* Label (rótulo) do lado esquerdo de cada configuração. */
 .setting-row label:first-child {
   font-weight: 700;
+
+  /* Altura de linha para o label não ficar muito comprimido
+     caso o texto quebre em duas linhas. */
   line-height: 1.4;
 }
 
+/* Contêiner que agrupa o número e o slider de comprimento. */
 .range-wrap {
   display: flex;
   align-items: center;
   gap: 18px;
 }
 
+/* Número que mostra o valor atual do slider (ex: "12", "32"). */
 #lengthValue {
   font-weight: 700;
+
+  /* Largura mínima garante que o layout não "pule" quando
+     o número passa de 1 para 2 dígitos (ex: 9 → 10). */
   min-width: 28px;
 }
 
+/* Slider (range) de comprimento da senha. */
 input[type="range"] {
+  /* Ocupa todo o espaço disponível no contêiner flex. */
   width: 100%;
+
+  /* Define a cor de destaque do slider (trilho ativo e polegar)
+     para o verde principal do projeto. */
   accent-color: #176b38;
 }
 
+/* Grade de checkboxes dos tipos de caractere. */
 .checkboxes {
   display: grid;
+
+  /* auto-fit preenche automaticamente o número de colunas que couber.
+     minmax(180px, 1fr) = cada coluna tem no mínimo 180px e cresce
+     proporcionalmente se sobrar espaço. */
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+
+  /* gap: vertical horizontal — 18px entre linhas, 28px entre colunas. */
   gap: 18px 28px;
 }
 
+/* Label de cada checkbox individual. */
 .checkboxes label {
   display: flex;
+
+  /* Alinha o quadradinho do checkbox e o texto verticalmente. */
   align-items: center;
+
   gap: 8px;
   cursor: pointer;
 }
 
+/* Estilo dos quadradinhos de checkbox. */
 input[type="checkbox"] {
   width: 18px;
   height: 18px;
+
+  /* Define a cor do checkbox marcado para o preto do projeto. */
   accent-color: #111;
+
   cursor: pointer;
 }
+
+
+/* ==========================================================================
+   8. SEÇÃO DE FAQ (PERGUNTAS FREQUENTES)
+   ==========================================================================
+   Accordion de perguntas e respostas usando os elementos HTML nativos
+   <details> e <summary>, sem nenhum JavaScript necessário.
+   ========================================================================== */
 
 .faq {
   background: #fff;
   padding: clamp(22px, 5vw, 32px);
+
+  /* Sombra mais sutil do que a do card do gerador. */
   box-shadow: 0 12px 35px rgba(0, 0, 0, 0.06);
 }
 
@@ -196,105 +480,153 @@ input[type="checkbox"] {
   text-align: center;
 }
 
+/* Cada item do accordion (contém <summary> + <p>). */
 details {
+  /* Linha divisória na parte inferior de cada item. */
   border-bottom: 1px solid #ddd;
+
+  /* Espaçamento interno vertical para dar respiro entre os itens. */
   padding: 18px 0;
 }
 
+/* O título clicável de cada pergunta. */
 summary {
   cursor: pointer;
   font-weight: 700;
   font-size: 1.05rem;
+
+  /* Remove o marcador triangular padrão do elemento <summary>. */
   list-style: none;
+
+  /* Flexbox para colocar o texto e o ícone + / − nas extremidades opostas. */
   display: flex;
   align-items: center;
   justify-content: space-between;
+
   gap: 16px;
+
+  /* Transição suave para a mudança de cor ao abrir/fechar. */
   transition: color 0.25s ease;
 }
 
+/* Remove o marcador padrão especificamente no Chrome/Safari. */
 summary::-webkit-details-marker {
   display: none;
 }
 
+/* Ícone "+" gerado via CSS, inserido após o texto da pergunta.
+   ::after cria um elemento virtual após o conteúdo do elemento. */
 summary::after {
   content: "+";
   font-size: 1.4rem;
   font-weight: 600;
+
+  /* Transição tanto para a transformação (rotação) quanto para a cor. */
   transition: transform 0.25s ease, color 0.25s ease;
 }
 
+/* Quando o <details> está aberto, muda a cor do <summary> para verde. */
 details[open] summary {
   color: #176b38;
 }
 
+/* Quando aberto, substitui o "+" por "−" e adiciona uma leve rotação. */
 details[open] summary::after {
   content: "−";
   color: #176b38;
+
+  /* A rotação de 180° dá a sensação de que o ícone "virou". */
   transform: rotate(180deg);
 }
 
+/* Parágrafo de resposta dentro do <details>. */
 details p {
   margin-top: 12px;
   line-height: 1.6;
   color: #333;
+
+  /* Aplica a animação "faqOpen" ao abrir a resposta.
+     0.28s = duração; ease = curva de velocidade. */
   animation: faqOpen 0.28s ease;
 }
 
-@keyframes faqOpen {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
+/* ==========================================================================
+   9. MODAL (JANELA DE CONFIRMAÇÃO DE CÓPIA)
+   ==========================================================================
+   Sobreposição escura + caixa central que aparece ao copiar a senha.
+   Fica oculta por padrão e é exibida pelo JavaScript via classe ".active".
+   ========================================================================== */
+
+/* Fundo escuro semitransparente que cobre toda a tela. */
 .modal-overlay {
+  /* position: fixed mantém o overlay fixo na janela do navegador,
+     independente de quanto a página foi rolada. */
   position: fixed;
+
+  /* inset: 0 é um atalho para top: 0, right: 0, bottom: 0, left: 0.
+     Faz o overlay cobrir 100% da tela. */
   inset: 0;
+
+  /* Preto com 55% de opacidade — deixa ver o conteúdo por baixo,
+     mas escurece o suficiente para destacar o modal. */
   background: rgba(0, 0, 0, 0.55);
+
+  /* Oculto por padrão. O JavaScript adiciona a classe .active para exibir. */
   display: none;
+
+  /* Quando exibido (display: flex), centraliza o modal na tela. */
   align-items: center;
   justify-content: center;
+
   padding: 16px;
+
+  /* z-index alto garante que o modal fique na frente de todos os outros
+     elementos da página (que têm z-index menor). */
   z-index: 999;
 }
 
+/* Quando o JavaScript adiciona a classe .active, o overlay se torna visível. */
 .modal-overlay.active {
   display: flex;
 }
 
+/* A caixa branca do modal em si. */
 .modal {
   background: #fff;
+
+  /* Largura máxima de 560px. */
   max-width: 560px;
+
+  /* min() escolhe o menor valor: 100% (tela cheia em celulares) ou 560px.
+     Garante que o modal nunca ultrapasse a largura da tela. */
   width: min(100%, 560px);
+
+  /* Altura máxima de 100% da viewport menos 32px de margem.
+     Impede que o modal fique maior do que a tela em dispositivos pequenos. */
   max-height: calc(100vh - 32px);
+
+  /* Adiciona barra de rolagem interna vertical caso o conteúdo
+     ultrapasse a altura máxima definida acima. */
   overflow-y: auto;
+
   padding: clamp(22px, 5vw, 30px);
   text-align: center;
+
+  /* Sombra mais intensa para o modal se destacar sobre o overlay escuro. */
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+
+  /* Aplica a animação de entrada "showModal" ao aparecer. */
   animation: showModal 0.25s ease;
 }
 
-@keyframes showModal {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
+/* Título do modal. */
 .modal h2 {
   margin-bottom: 14px;
   color: #176b38;
 }
 
+/* Área que exibe a senha copiada dentro do modal. */
 .modal-password {
   background: #f1f1f1;
   border: 1px solid #bdbdbd;
@@ -302,62 +634,131 @@ details p {
   align-items: center;
   justify-content: space-between;
   margin: 18px 0;
+
+  /* Oculta conteúdo que ultrapasse os limites desta caixa. */
   overflow: hidden;
 }
 
+/* Texto da senha dentro do modal. */
 .modal-password-text {
+  /* Ocupa todo o espaço disponível ao lado do botão de copiar. */
   flex: 1;
   min-width: 0;
   padding: 18px;
   font-weight: 700;
   font-size: clamp(1rem, 4vw, 1.3rem);
+
+  /* Permite que senhas longas quebrem linha sem estourar o layout. */
   word-break: break-all;
   overflow-wrap: anywhere;
   text-align: center;
 }
 
+/* Botão de copiar dentro do modal (ícone SVG + texto "Copiar"). */
 .modal-copy-btn {
   border: none;
   background: #fff;
+
+  /* Linha separadora à esquerda, dividindo o texto da senha do botão. */
   border-left: 1px solid #d5d5d5;
+
   padding: 16px 20px;
   cursor: pointer;
+
+  /* Empilha o ícone SVG e o texto "Copiar" em coluna. */
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 6px;
+
   font-weight: 700;
   transition: background 0.2s ease;
+
+  /* Largura mínima para o botão não ficar pequeno demais. */
   min-width: 110px;
+
+  /* Impede que o botão encolha quando a senha for muito longa. */
   flex-shrink: 0;
 }
 
 .modal-copy-btn:hover {
+  /* Cinza muito claro ao passar o mouse — sutil mas perceptível. */
   background: #f7f7f7;
 }
 
+/* Ícone SVG dentro do botão de copiar do modal. */
 .modal-copy-btn svg {
   width: 28px;
   height: 28px;
 }
 
+/* Estado visual quando a senha acabou de ser copiada com sucesso. */
 .modal-copy-btn.copied {
+  /* Muda para verde para sinalizar sucesso na cópia. */
   color: #176b38;
 }
 
+/* Parágrafo de texto informativo dentro do modal. */
 .modal p {
   line-height: 1.6;
   color: #333;
   margin-bottom: 20px;
 }
 
+
+/* ==========================================================================
+   10. ANIMAÇÕES
+   ==========================================================================
+   Keyframes definem o comportamento das animações criadas neste arquivo.
+   Cada @keyframes tem um nome que é referenciado pela propriedade "animation".
+   ========================================================================== */
+
+/* Animação de entrada das respostas do FAQ ao serem abertas. */
+@keyframes faqOpen {
+  /* Estado inicial: invisível e levemente acima da posição final. */
+  from {
+    opacity: 0;
+    transform: translateY(-6px); /* -6px = 6 pixels para cima */
+  }
+  /* Estado final: completamente visível na posição correta. */
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Animação de entrada do modal ao ser exibido. */
+@keyframes showModal {
+  /* Começa invisível e 20px abaixo da posição final. */
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  /* Termina visível e na posição correta. */
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* ==========================================================================
+   11. RESPONSIVIDADE — TELAS ATÉ 700PX (TABLETS E CELULARES)
+   ==========================================================================
+   @media é uma "consulta de mídia": aplica estilos apenas quando a tela
+   tiver no máximo 700px de largura. Isso adapta o layout para dispositivos
+   menores, como tablets e a maioria dos smartphones.
+   ========================================================================== */
+
 @media (max-width: 700px) {
+
   .hero {
     margin-bottom: 24px;
   }
 
   .hero h1 {
+    /* Título menor para caber melhor em telas estreitas. */
     font-size: clamp(1.9rem, 9vw, 2.6rem);
   }
 
@@ -365,16 +766,20 @@ details p {
     font-size: 1rem;
   }
 
+  /* Em mobile, a caixa de senha empilha os elementos verticalmente
+     em vez de horizontalmente (coluna em vez de linha). */
   .password-box {
     flex-direction: column;
-    align-items: stretch;
+    align-items: stretch; /* Faz cada filho ocupar toda a largura disponível. */
     gap: 14px;
   }
 
+  /* Centraliza o texto da senha quando empilhado. */
   #passwordOutput {
     text-align: center;
   }
 
+  /* Os botões ocupam toda a largura em mobile. */
   .icon-btn,
   .copy-btn,
   .modal-btn {
@@ -385,41 +790,59 @@ details p {
     padding: 0 16px 22px;
   }
 
+  /* Em mobile, cada linha de configuração empilha label e controle
+     verticalmente (coluna única, 1fr = 100% da largura). */
   .setting-row {
     grid-template-columns: 1fr;
     gap: 12px;
   }
 
+  /* Slider empilhado verticalmente em mobile. */
   .range-wrap {
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
   }
 
+  /* Centraliza e aumenta levemente o número do slider em mobile. */
   #lengthValue {
     text-align: center;
     font-size: 1.15rem;
   }
 
+  /* O modal em mobile alinha ao topo da tela em vez de ao centro,
+     evitando conflitos com o teclado virtual. */
   .modal-overlay {
     align-items: flex-start;
     padding: 12px;
   }
 
+  /* A área de senha do modal empilha texto e botão verticalmente. */
   .modal-password {
     flex-direction: column;
     align-items: stretch;
   }
 
+  /* Botão de copiar do modal ocupa toda a largura e fica abaixo do texto. */
   .modal-copy-btn {
     width: 100%;
-    border-left: none;
+    border-left: none;   /* Remove a borda lateral (agora é uma borda superior). */
     border-top: 1px solid #d5d5d5;
-    flex-direction: row;
+    flex-direction: row; /* Ícone e texto ficam lado a lado em vez de empilhados. */
   }
 }
 
+
+/* ==========================================================================
+   12. RESPONSIVIDADE — TELAS ATÉ 420PX (CELULARES PEQUENOS)
+   ==========================================================================
+   Ajustes adicionais para telas muito pequenas (celulares compactos
+   como iPhone SE, Galaxy A03, etc.).
+   ========================================================================== */
+
 @media (max-width: 420px) {
+
+  /* Reduz ainda mais o espaçamento lateral do body. */
   body {
     padding-left: 10px;
     padding-right: 10px;
@@ -429,15 +852,18 @@ details p {
     margin: 12px;
   }
 
+  /* Reduz o padding interno dos botões para economizar espaço vertical. */
   .copy-btn,
   .modal-btn {
     padding: 13px 16px;
   }
 
+  /* Em telas muito pequenas, força uma única coluna nos checkboxes. */
   .checkboxes {
     grid-template-columns: 1fr;
   }
 
+  /* Reduz tamanhos de fonte para caber melhor em telas estreitas. */
   .faq h2 {
     font-size: 1.55rem;
   }

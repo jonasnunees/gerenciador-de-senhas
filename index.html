@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerador de Senhas Seguras</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background: #f4f6f5;
+      color: #111;
+      min-height: 100vh;
+      padding: clamp(18px, 4vw, 32px) clamp(12px, 4vw, 16px);
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      line-height: 1.1;
+      margin-bottom: 20px;
+      font-weight: 700;
+    }
+
+    .hero p {
+      font-size: 1.15rem;
+      line-height: 1.6;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .generator-card {
+      background: #fff;
+      
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      margin-bottom: 44px;
+    }
+
+    .password-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: clamp(16px, 4vw, 24px);
+      border: 1px solid #777;
+      margin: clamp(16px, 4vw, 24px);
+      background: #fff;
+      min-width: 0;
+    }
+
+    #passwordOutput {
+      flex: 1;
+      min-width: 0;
+      font-size: clamp(1.1rem, 4vw, 1.8rem);
+      font-weight: 700;
+      word-break: break-all;
+      overflow-wrap: anywhere;
+    }
+
+    .icon-btn,
+    .copy-btn,
+    .modal-btn {
+      border: none;
+      cursor: pointer;
+      
+      font-weight: 700;
+      transition: 0.2s ease;
+    }
+
+    .icon-btn {
+      background: transparent;
+      font-size: 1.7rem;
+      color: #555;
+      padding: 8px;
+    }
+
+    .icon-btn:hover {
+      transform: rotate(45deg);
+      color: #176b38;
+    }
+
+    .copy-btn,
+    .modal-btn {
+      background: #d9233f;
+      color: #fff;
+      padding: 14px 22px;
+    }
+
+    .copy-btn:hover,
+    .modal-btn:hover {
+      background: #b91831;
+    }
+
+    .strength-area {
+      padding: 0 24px 26px;
+    }
+
+    .strength-bar {
+      width: 100%;
+      height: 8px;
+      background: #dcdcdc;
+      
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .strength-fill {
+      height: 100%;
+      width: 0%;
+      background: #176b38;
+      transition: 0.3s ease;
+    }
+
+    .strength-text {
+      text-align: right;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #176b38;
+    }
+
+    .settings {
+      background: #e2f2df;
+      padding: clamp(20px, 5vw, 32px);
+      display: grid;
+      gap: 28px;
+    }
+
+    .setting-row {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .setting-row label:first-child {
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    #lengthValue {
+      font-weight: 700;
+      min-width: 28px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #176b38;
+    }
+
+    .checkboxes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 18px 28px;
+    }
+
+    .checkboxes label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #111;
+      cursor: pointer;
+    }
+
+    .faq {
+      background: #fff;
+      padding: clamp(22px, 5vw, 32px);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.06);
+    }
+
+    .faq h2 {
+      font-size: 2rem;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    details {
+      border-bottom: 1px solid #ddd;
+      padding: 18px 0;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    details p {
+      margin-top: 12px;
+      line-height: 1.6;
+      color: #333;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      max-width: 560px;
+      width: min(100%, 560px);
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      padding: clamp(22px, 5vw, 30px);
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      animation: showModal 0.25s ease;
+    }
+
+    @keyframes showModal {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal h2 {
+      margin-bottom: 14px;
+      color: #176b38;
+    }
+
+    .modal-password {
+      background: #f1f1f1;
+      border: 1px solid #bdbdbd;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0;
+      overflow: hidden;
+    }
+
+    .modal-password-text {
+      flex: 1;
+      min-width: 0;
+      padding: 18px;
+      font-weight: 700;
+      font-size: clamp(1rem, 4vw, 1.3rem);
+      word-break: break-all;
+      overflow-wrap: anywhere;
+      text-align: center;
+    }
+
+    .modal-copy-btn {
+      border: none;
+      background: #fff;
+      border-left: 1px solid #d5d5d5;
+      padding: 16px 20px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 700;
+      transition: background 0.2s ease;
+      min-width: 110px;
+      flex-shrink: 0;
+    }
+
+    .modal-copy-btn:hover {
+      background: #f7f7f7;
+    }
+
+    .modal-copy-btn svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .modal-copy-btn.copied {
+      color: #176b38;
+    }
+
+    .modal p {
+      line-height: 1.6;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 700px) {
+      .hero {
+        margin-bottom: 24px;
+      }
+
+      .hero h1 {
+        font-size: clamp(1.9rem, 9vw, 2.6rem);
+      }
+
+      .hero p {
+        font-size: 1rem;
+      }
+
+      .password-box {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+      }
+
+      #passwordOutput {
+        text-align: center;
+      }
+
+      .icon-btn,
+      .copy-btn,
+      .modal-btn {
+        width: 100%;
+      }
+
+      .strength-area {
+        padding: 0 16px 22px;
+      }
+
+      .setting-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .range-wrap {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      #lengthValue {
+        text-align: center;
+        font-size: 1.15rem;
+      }
+
+      .modal-overlay {
+        align-items: flex-start;
+        padding: 12px;
+      }
+
+      .modal-password {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .modal-copy-btn {
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid #d5d5d5;
+        flex-direction: row;
+      }
+    }
+
+    @media (max-width: 420px) {
+      body {
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+
+      .password-box {
+        margin: 12px;
+      }
+
+      .copy-btn,
+      .modal-btn {
+        padding: 13px 16px;
+      }
+
+      .checkboxes {
+        grid-template-columns: 1fr;
+      }
+
+      .faq h2 {
+        font-size: 1.55rem;
+      }
+
+      summary {
+        font-size: 1rem;
+      }
+
+      .modal h2 {
+        font-size: 1.45rem;
+      }
+
+      .modal p {
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <h1>Gere instantaneamente uma senha aleatória e segura</h1>
+      <p>Use nossa ferramenta online para criar uma senha forte, personalizada e difícil de ser descoberta.</p>
+    </section>
+
+    <section class="generator-card" aria-label="Gerador de senhas seguras">
+      <div class="password-box">
+        <span id="passwordOutput">Gerando senha...</span>
+        <button class="icon-btn" id="generateBtn" title="Gerar nova senha" aria-label="Gerar nova senha">↻</button>
+        <button class="copy-btn" id="copyBtn">Copiar senha</button>
+      </div>
+
+      <div class="strength-area">
+        <div class="strength-bar">
+          <div class="strength-fill" id="strengthFill"></div>
+        </div>
+        <div class="strength-text" id="strengthText">Forte</div>
+      </div>
+
+      <div class="settings">
+        <div class="setting-row">
+          <label for="lengthRange">Número de caracteres da senha</label>
+          <div class="range-wrap">
+            <span id="lengthValue">12</span>
+            <input type="range" id="lengthRange" min="12" max="64" value="12" />
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <label>Caracteres utilizados</label>
+          <div class="checkboxes">
+            <label><input type="checkbox" id="uppercase" checked /> Letra maiúscula</label>
+            <label><input type="checkbox" id="lowercase" checked /> Letra minúscula</label>
+            <label><input type="checkbox" id="numbers" checked /> Números</label>
+            <label><input type="checkbox" id="symbols" /> Símbolos</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq">
+      <h2>Perguntas frequentes sobre senhas seguras</h2>
+
+      <details open>
+        <summary>Por que devo usar senhas com pelo menos 12 caracteres?</summary>
+        <p>Quanto maior a senha, mais difícil ela se torna de ser descoberta por tentativa e erro. Uma senha com 12 ou mais caracteres já oferece uma proteção muito melhor do que senhas curtas e previsíveis.</p>
+      </details>
+
+      <details>
+        <summary>É melhor usar símbolos na senha?</summary>
+        <p>Sim. Símbolos aumentam a variedade de combinações possíveis e deixam a senha mais difícil de adivinhar. Sempre que o serviço permitir, use letras maiúsculas, minúsculas, números e símbolos.</p>
+      </details>
+
+      <details>
+        <summary>Posso usar a mesma senha em vários sites?</summary>
+        <p>Não é recomendado. Se uma conta for vazada, todas as outras contas que usam a mesma senha também ficam em risco. O ideal é usar uma senha diferente para cada serviço.</p>
+      </details>
+
+      <details>
+        <summary>Onde devo guardar minhas senhas?</summary>
+        <p>O mais seguro é utilizar um gerenciador de senhas confiável. Evite salvar senhas em blocos de notas, conversas, fotos, papéis expostos ou arquivos sem proteção.</p>
+      </details>
+
+      <details>
+        <summary>O que torna uma senha fraca?</summary>
+        <p>Senhas com nomes, datas de nascimento, sequências como 123456, palavras comuns ou informações pessoais são consideradas fracas porque podem ser descobertas com facilidade.</p>
+      </details>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h2 id="modalTitle">Senha copiada com sucesso!</h2>
+      <div class="modal-password">
+        <div class="modal-password-text" id="modalPassword"></div>
+        <button class="modal-copy-btn" id="modalCopyBtn" aria-label="Copiar senha novamente">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span id="modalCopyText">Copiar</span>
+        </button>
+      </div>
+      <p>
+        Guarde esta senha em um local seguro, de preferência em um gerenciador de senhas confiável.
+        Evite enviá-la por mensagem, anotá-la em locais visíveis ou reutilizá-la em vários sites.
+        Uma boa senha protege suas contas, seus dados pessoais e sua privacidade.
+      </p>
+      <button class="modal-btn" id="closeModal">Entendi</button>
+    </div>
+  </div>
+
+  <script>
+    const passwordOutput = document.getElementById("passwordOutput");
+    const generateBtn = document.getElementById("generateBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const lengthRange = document.getElementById("lengthRange");
+    const lengthValue = document.getElementById("lengthValue");
+    const uppercase = document.getElementById("uppercase");
+    const lowercase = document.getElementById("lowercase");
+    const numbers = document.getElementById("numbers");
+    const symbols = document.getElementById("symbols");
+    const strengthFill = document.getElementById("strengthFill");
+    const strengthText = document.getElementById("strengthText");
+    const modalOverlay = document.getElementById("modalOverlay");
+    const modalPassword = document.getElementById("modalPassword");
+    const closeModal = document.getElementById("closeModal");
+    const modalCopyBtn = document.getElementById("modalCopyBtn");
+    const modalCopyText = document.getElementById("modalCopyText");
+
+    const charSets = {
+      uppercase: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      lowercase: "abcdefghijklmnopqrstuvwxyz",
+      numbers: "0123456789",
+      symbols: "!@#$%&*()-_=+[]{};:,.?/"
+    };
+
+    function getRandomChar(chars) {
+      const randomIndex = crypto.getRandomValues(new Uint32Array(1))[0] % chars.length;
+      return chars[randomIndex];
+    }
+
+    function shuffleString(text) {
+      const array = text.split("");
+
+      for (let i = array.length - 1; i > 0; i--) {
+        const randomIndex = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1);
+        [array[i], array[randomIndex]] = [array[randomIndex], array[i]];
+      }
+
+      return array.join("");
+    }
+
+    function getSelectedOptions() {
+      return [
+        { checked: uppercase.checked, chars: charSets.uppercase },
+        { checked: lowercase.checked, chars: charSets.lowercase },
+        { checked: numbers.checked, chars: charSets.numbers },
+        { checked: symbols.checked, chars: charSets.symbols }
+      ].filter(option => option.checked);
+    }
+
+    function generatePassword() {
+      const length = Math.max(12, Number(lengthRange.value));
+      const selectedOptions = getSelectedOptions();
+
+      if (selectedOptions.length === 0) {
+        lowercase.checked = true;
+        selectedOptions.push({ checked: true, chars: charSets.lowercase });
+      }
+
+      let password = "";
+      let allChars = "";
+
+      selectedOptions.forEach(option => {
+        password += getRandomChar(option.chars);
+        allChars += option.chars;
+      });
+
+      while (password.length < length) {
+        password += getRandomChar(allChars);
+      }
+
+      passwordOutput.textContent = shuffleString(password);
+      updateStrength(length, selectedOptions.length);
+    }
+
+    function updateStrength(length, selectedGroups) {
+      let score = 0;
+
+      if (length >= 12) score += 35;
+      if (length >= 16) score += 25;
+      if (length >= 24) score += 20;
+      score += selectedGroups * 10;
+
+      const finalScore = Math.min(score, 100);
+      strengthFill.style.width = `${finalScore}%`;
+
+      if (finalScore < 50) {
+        strengthText.textContent = "Média";
+        strengthText.style.color = "#9a6b00";
+        strengthFill.style.background = "#c58a00";
+      } else if (finalScore < 75) {
+        strengthText.textContent = "Forte";
+        strengthText.style.color = "#176b38";
+        strengthFill.style.background = "#176b38";
+      } else {
+        strengthText.textContent = "Muito forte";
+        strengthText.style.color = "#176b38";
+        strengthFill.style.background = "#176b38";
+      }
+    }
+
+    async function copyToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (error) {
+        const temporaryInput = document.createElement("input");
+        temporaryInput.value = text;
+        document.body.appendChild(temporaryInput);
+        temporaryInput.select();
+        document.execCommand("copy");
+        temporaryInput.remove();
+      }
+    }
+
+    async function copyPassword() {
+      const password = passwordOutput.textContent;
+      await copyToClipboard(password);
+      modalPassword.textContent = password;
+      modalOverlay.classList.add("active");
+    }
+
+    lengthRange.addEventListener("input", () => {
+      lengthValue.textContent = lengthRange.value;
+      generatePassword();
+    });
+
+    [uppercase, lowercase, numbers, symbols].forEach(input => {
+      input.addEventListener("change", generatePassword);
+    });
+
+    generateBtn.addEventListener("click", generatePassword);
+    copyBtn.addEventListener("click", copyPassword);
+    modalCopyBtn.addEventListener("click", async () => {
+      await copyToClipboard(modalPassword.textContent);
+
+      modalCopyBtn.classList.add("copied");
+      modalCopyBtn.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="#176b38" stroke="#176b38" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M8 12l2.5 2.5L16 9" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span>Copiado</span>
+      `;
+
+      setTimeout(() => {
+        modalCopyBtn.classList.remove("copied");
+        modalCopyBtn.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copiar</span>
+        `;
+      }, 2000);
+    });
+    closeModal.addEventListener("click", () => modalOverlay.classList.remove("active"));
+
+    modalOverlay.addEventListener("click", event => {
+      if (event.target === modalOverlay) {
+        modalOverlay.classList.remove("active");
+      }
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        modalOverlay.classList.remove("active");
+      }
+    });
+
+    generatePassword();
+  </script>
+</body>
+</html>

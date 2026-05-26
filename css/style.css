@@ -1,0 +1,456 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Inter", Arial, Helvetica, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #f4f6f5;
+  color: #111;
+  min-height: 100vh;
+  padding: clamp(18px, 4vw, 32px) clamp(12px, 4vw, 16px);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  line-height: 1.1;
+  margin-bottom: 20px;
+  font-weight: 700;
+}
+
+.hero p {
+  font-size: 1.15rem;
+  line-height: 1.6;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.generator-card {
+  background: #fff;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  margin-bottom: 44px;
+}
+
+.password-box {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: clamp(16px, 4vw, 24px);
+  border: 1px solid #777;
+  margin: clamp(16px, 4vw, 24px);
+  background: #fff;
+  min-width: 0;
+}
+
+#passwordOutput {
+  flex: 1;
+  min-width: 0;
+  font-size: clamp(1.1rem, 4vw, 1.8rem);
+  font-weight: 700;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+}
+
+.icon-btn,
+.copy-btn,
+.modal-btn {
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  transition: 0.2s ease;
+}
+
+.icon-btn {
+  background: transparent;
+  font-size: 1.7rem;
+  color: #555;
+  padding: 8px;
+}
+
+.icon-btn:hover {
+  transform: rotate(45deg);
+  color: #176b38;
+}
+
+.copy-btn,
+.modal-btn {
+  background: #d9233f;
+  color: #fff;
+  padding: 14px 22px;
+}
+
+.copy-btn:hover,
+.modal-btn:hover {
+  background: #b91831;
+}
+
+.strength-area {
+  padding: 0 24px 26px;
+}
+
+.strength-bar {
+  width: 100%;
+  height: 8px;
+  background: #dcdcdc;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.strength-fill {
+  height: 100%;
+  width: 0%;
+  background: #176b38;
+  transition: 0.3s ease;
+}
+
+.strength-text {
+  text-align: right;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #176b38;
+}
+
+.settings {
+  background: #e2f2df;
+  padding: clamp(20px, 5vw, 32px);
+  display: grid;
+  gap: 28px;
+}
+
+.setting-row {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  align-items: center;
+  gap: 24px;
+}
+
+.setting-row label:first-child {
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.range-wrap {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+#lengthValue {
+  font-weight: 700;
+  min-width: 28px;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: #176b38;
+}
+
+.checkboxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 18px 28px;
+}
+
+.checkboxes label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #111;
+  cursor: pointer;
+}
+
+.faq {
+  background: #fff;
+  padding: clamp(22px, 5vw, 32px);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.06);
+}
+
+.faq h2 {
+  font-size: 2rem;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+details {
+  border-bottom: 1px solid #ddd;
+  padding: 18px 0;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1.05rem;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  transition: color 0.25s ease;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::after {
+  content: "+";
+  font-size: 1.4rem;
+  font-weight: 600;
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+details[open] summary {
+  color: #176b38;
+}
+
+details[open] summary::after {
+  content: "−";
+  color: #176b38;
+  transform: rotate(180deg);
+}
+
+details p {
+  margin-top: 12px;
+  line-height: 1.6;
+  color: #333;
+  animation: faqOpen 0.28s ease;
+}
+
+@keyframes faqOpen {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 999;
+}
+
+.modal-overlay.active {
+  display: flex;
+}
+
+.modal {
+  background: #fff;
+  max-width: 560px;
+  width: min(100%, 560px);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: clamp(22px, 5vw, 30px);
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  animation: showModal 0.25s ease;
+}
+
+@keyframes showModal {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal h2 {
+  margin-bottom: 14px;
+  color: #176b38;
+}
+
+.modal-password {
+  background: #f1f1f1;
+  border: 1px solid #bdbdbd;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 0;
+  overflow: hidden;
+}
+
+.modal-password-text {
+  flex: 1;
+  min-width: 0;
+  padding: 18px;
+  font-weight: 700;
+  font-size: clamp(1rem, 4vw, 1.3rem);
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.modal-copy-btn {
+  border: none;
+  background: #fff;
+  border-left: 1px solid #d5d5d5;
+  padding: 16px 20px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 700;
+  transition: background 0.2s ease;
+  min-width: 110px;
+  flex-shrink: 0;
+}
+
+.modal-copy-btn:hover {
+  background: #f7f7f7;
+}
+
+.modal-copy-btn svg {
+  width: 28px;
+  height: 28px;
+}
+
+.modal-copy-btn.copied {
+  color: #176b38;
+}
+
+.modal p {
+  line-height: 1.6;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 700px) {
+  .hero {
+    margin-bottom: 24px;
+  }
+
+  .hero h1 {
+    font-size: clamp(1.9rem, 9vw, 2.6rem);
+  }
+
+  .hero p {
+    font-size: 1rem;
+  }
+
+  .password-box {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  #passwordOutput {
+    text-align: center;
+  }
+
+  .icon-btn,
+  .copy-btn,
+  .modal-btn {
+    width: 100%;
+  }
+
+  .strength-area {
+    padding: 0 16px 22px;
+  }
+
+  .setting-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .range-wrap {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  #lengthValue {
+    text-align: center;
+    font-size: 1.15rem;
+  }
+
+  .modal-overlay {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .modal-password {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .modal-copy-btn {
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid #d5d5d5;
+    flex-direction: row;
+  }
+}
+
+@media (max-width: 420px) {
+  body {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .password-box {
+    margin: 12px;
+  }
+
+  .copy-btn,
+  .modal-btn {
+    padding: 13px 16px;
+  }
+
+  .checkboxes {
+    grid-template-columns: 1fr;
+  }
+
+  .faq h2 {
+    font-size: 1.55rem;
+  }
+
+  summary {
+    font-size: 1rem;
+  }
+
+  .modal h2 {
+    font-size: 1.45rem;
+  }
+
+  .modal p {
+    font-size: 0.95rem;
+  }
+}
